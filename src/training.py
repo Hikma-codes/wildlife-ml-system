@@ -5,6 +5,8 @@ from tensorflow.keras.preprocessing.image import ImageDataGenerator
 from src.config import (
     IMAGE_SIZE,
     MODELS_DIR,
+    EPOCHS,
+    BATCH_SIZE,
 )
 
 from src.model import (
@@ -17,8 +19,8 @@ from src.model import (
 def train_model(
     train_dir,
     validation_dir,
-    epochs=10,
-    batch_size=32,
+    epochs=EPOCHS,
+    batch_size=BATCH_SIZE,
 ):
     """
     Train a fresh wildlife classification model.

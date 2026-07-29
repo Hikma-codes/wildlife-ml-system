@@ -3,75 +3,153 @@ import shutil
 
 from src.config import (
     RETRAINING_DATA_DIR,
-    RAW_DATA_DIR,
+    TRAIN_DIR,
 )
+from src.database import (
+    SessionLocal,
+    RetrainingData,
+)
+
+
+ALLOWED_EXTENSIONS = {
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".bmp",
+    ".webp",
+}
 
 
 def add_uploaded_data_to_training():
     """
-    Copy uploaded retraining images into the training dataset.
+    Process labelled images uploaded for model retraining.
 
-    Expected structure:
+    Expected directory structure:
 
     data/uploaded/retraining/
-        Lion/
-            new_lion.jpg
-        Elephant/
-            new_elephant.jpg
+        AnimalClass/
+            image1.jpg
+            image2.jpg
 
-    Images are copied into:
+    Each uploaded image is:
+    1. Validated by checking its file extension.
+    2. Recorded in the database.
+    3. Copied into the corresponding training class directory.
 
-    data/raw/train/
-        Lion/
-        Elephant/
+    The class directory name is used as the image label.
     """
 
-    train_dir = RAW_DATA_DIR / "train"
-
     if not RETRAINING_DATA_DIR.exists():
-        print("No uploaded retraining data found.")
+        print("No retraining data directory found.")
         return 0
 
-    train_dir.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    uploaded_files = 0
 
-    copied_count = 0
+    db = SessionLocal()
 
-    for class_dir in RETRAINING_DATA_DIR.iterdir():
+    try:
 
-        if not class_dir.is_dir():
-            continue
+        # -----------------------------------------------------
+        # LOOP THROUGH UPLOADED CLASS DIRECTORIES
+        # -----------------------------------------------------
 
-        destination_dir = (
-            train_dir / class_dir.name
-        )
+        for class_dir in RETRAINING_DATA_DIR.iterdir():
 
-        destination_dir.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        for image_file in class_dir.iterdir():
-
-            if not image_file.is_file():
+            if not class_dir.is_dir():
                 continue
 
-            destination = (
-                destination_dir / image_file.name
+            class_name = class_dir.name
+
+            # -------------------------------------------------
+            # CREATE TARGET TRAINING DIRECTORY
+            # -------------------------------------------------
+
+            target_class_dir = (
+                TRAIN_DIR / class_name
             )
 
-            shutil.copy2(
-                image_file,
-                destination
+            target_class_dir.mkdir(
+                parents=True,
+                exist_ok=True
             )
 
-            copied_count += 1
+            # -------------------------------------------------
+            # PROCESS EACH UPLOADED IMAGE
+            # -------------------------------------------------
 
-    print(
-        f"Copied {copied_count} images "
-        "into the training dataset."
-    )
+            for image_file in class_dir.iterdir():
 
-    return copied_count
+                if not image_file.is_file():
+                    continue
+
+                # ---------------------------------------------
+                # VALIDATE FILE TYPE
+                # ---------------------------------------------
+
+                if (
+                    image_file.suffix.lower()
+                    not in ALLOWED_EXTENSIONS
+                ):
+                    print(
+                        f"Skipping unsupported file: "
+                        f"{image_file.name}"
+                    )
+                    continue
+
+                # ---------------------------------------------
+                # SAVE RETRAINING DATA RECORD
+                # ---------------------------------------------
+
+                record = RetrainingData(
+                    filename=image_file.name,
+                    class_name=class_name,
+                    source_path=str(image_file),
+                )
+
+                db.add(record)
+
+                # ---------------------------------------------
+                # COPY IMAGE INTO TRAINING DATASET
+                # ---------------------------------------------
+
+                target_path = (
+                    target_class_dir
+                    / image_file.name
+                )
+
+                shutil.copy2(
+                    image_file,
+                    target_path
+                )
+
+                uploaded_files += 1
+
+                print(
+                    f"Added {image_file.name} "
+                    f"to training class "
+                    f"{class_name}"
+                )
+
+        # -----------------------------------------------------
+        # SAVE ALL DATABASE RECORDS
+        # -----------------------------------------------------
+
+        db.commit()
+
+        print(
+            f"Successfully added "
+            f"{uploaded_files} uploaded images "
+            f"to the training dataset."
+        )
+
+        return uploaded_files
+
+    except Exception:
+
+        db.rollback()
+
+        raise
+
+    finally:
+
+        db.close()
