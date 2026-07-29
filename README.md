@@ -4,6 +4,13 @@ A complete Machine Learning Operations (MLOps) project for classifying wildlife 
 
 The project also includes a retraining pipeline that allows new labelled wildlife images to be added to the training dataset and used to retrain the classification model.
 
+## Project Links
+
+- GitHub Repository:
+  https://github.com/Hikma-codes/wildlife-ml-system
+
+- Video Demonstration:
+  https://youtu.be/eCwXeO5LG30
 
 
 ## 1. Project Overview
@@ -305,7 +312,7 @@ The project was developed and tested locally on Windows using a Python virtual e
 Clone the repository:
 
 ```bash
-git clone <REPOSITORY_URL>
+git clone <https://github.com/Hikma-codes/wildlife-ml-system.git>
 ```
 
 Then move into the project directory:
@@ -886,9 +893,6 @@ uvicorn backend.main:app --reload
 
 Open a second terminal, activate the virtual environment, and run:
 
-```bash
-streamlit run <STREAMLIT_FILE>
-```
 
 ### Step 4: Open the Streamlit application
 
