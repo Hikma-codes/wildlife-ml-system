@@ -61,4 +61,5 @@ htmlcov/
 # ============================================================
 
 .DS_Store
-Thumbs.dbwildlife.db
+Thumbs.db
+wildlife.db

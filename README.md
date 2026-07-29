@@ -1,159 +1,35 @@
-# Wildlife ML System
+# Wildlife AI Classifier
 
-A Dockerized end-to-end wildlife image classification system that uses transfer learning with MobileNetV2 to classify wildlife images into 15 animal classes. The system provides a web-based interface for image prediction, a FastAPI backend, model evaluation tools, database integration, automated testing, and a retraining pipeline.
+A complete Machine Learning Operations (MLOps) project for classifying wildlife images using a **MobileNetV2 transfer-learning model**. The system provides an interactive **Streamlit web application** for image prediction and a **FastAPI backend** for serving model predictions.
 
-## Table of Contents
-
-1. Project Overview
-2. Project Objectives
-3. Key Features
-4. Supported Wildlife Classes
-5. System Architecture
-6. Project Structure
-7. Machine Learning Approach
-8. Model Training
-9. Model Evaluation
-10. Prediction Process
-11. Retraining Process
-12. Database Integration
-13. Web Application
-14. API Endpoints
-15. Docker Deployment
-16. Installation and Setup
-17. Running the Application
-18. Making a Prediction
-19. Retraining the Model
-20. Running Model Evaluation
-21. Running Tests
-22. Load Testing
-23. Results and Performance
-24. Model File
-25. Demo Video
-26. Technologies Used
-27. Future Improvements
-28. Author
+The project also includes a retraining pipeline that allows new labelled wildlife images to be added to the training dataset and used to retrain the classification model.
 
 
 
 ## 1. Project Overview
 
-The Wildlife ML System is an end-to-end machine learning application designed to identify wildlife species from uploaded images.
+The **Wildlife AI Classifier** is an end-to-end machine learning application designed to classify wildlife images into one of 15 animal categories.
 
-The project uses a convolutional neural network based on MobileNetV2 through transfer learning. A pretrained MobileNetV2 model is adapted and trained to classify wildlife images into 15 animal categories.
+The system uses:
 
-The completed system includes:
+* **MobileNetV2** as a pre-trained convolutional neural network
+* **Transfer learning** for wildlife image classification
+* **TensorFlow/Keras** for model development and training
+* **FastAPI** for the prediction API
+* **Streamlit** for the user-facing web interface
+* **SQLite/SQLAlchemy** for storing prediction records and retraining data
+* **Pytest** for automated testing
+* **Locust** configuration for load-testing support
 
-* A trained wildlife image classification model
-* A model training notebook
-* Image preprocessing
-* Transfer learning using MobileNetV2
-* Model evaluation
-* Accuracy, loss, precision, recall, and F1-score evaluation
-* Confusion matrix visualization
-* FastAPI prediction backend
-* Streamlit web application
-* Image upload functionality
-* Prediction results with confidence scores
-* Top three prediction results
-* SQLite database integration
-* Data upload and storage functionality for retraining
-* Model retraining scripts
-* Docker and Docker Compose deployment
-* Automated tests
-* API load testing configuration
-* Sample test images
+The system supports two main workflows:
 
-The application is designed to demonstrate the complete machine learning lifecycle from model development and evaluation to deployment, prediction, data collection, and retraining.
+1. **Prediction** – A user uploads a wildlife image through the Streamlit interface and receives a predicted animal class and confidence score.
+2. **Retraining** – New labelled wildlife images can be added to the retraining dataset, validated, saved, preprocessed, and incorporated into the training dataset before retraining the model.
 
 
+# 2. Supported Wildlife Classes
 
-## 2. Project Objectives
-
-The main objectives of this project are to:
-
-1. Develop a machine learning model capable of classifying wildlife images.
-2. Apply transfer learning using a pretrained MobileNetV2 architecture.
-3. Preprocess wildlife images for model training and prediction.
-4. Evaluate the model using multiple performance metrics.
-5. Develop a prediction API using FastAPI.
-6. Develop a user-friendly web application using Streamlit.
-7. Containerize the application using Docker.
-8. Implement a data upload and storage workflow to support future model retraining.
-9. Provide scripts for model training, evaluation, prediction, and retraining.
-10. Demonstrate a complete and reproducible machine learning deployment pipeline.
-
-
-## 3. Key Features
-
-### Wildlife Image Classification
-
-Users can upload an image of a wildlife animal through the web application. The system processes the image and uses the trained MobileNetV2-based model to predict the most likely animal class.
-
-### Confidence Scores
-
-The system returns the predicted animal class together with its confidence score.
-
-The application also provides the top three predicted classes and their corresponding confidence scores.
-
-### Web Application
-
-The Streamlit frontend provides an accessible interface where users can:
-
-* Upload wildlife images
-* View the uploaded image
-* Submit images for classification
-* View the predicted wildlife class
-* View the prediction confidence
-* View alternative top predictions
-* Access information about the machine learning system
-
-### REST API
-
-The FastAPI backend provides endpoints for:
-
-* Health checking
-* Model information
-* Wildlife image prediction
-
-### Model Evaluation
-
-The project includes evaluation tools and generated evaluation results, including:
-
-* Classification report
-* Precision
-* Recall
-* F1-score
-* Confusion matrix
-* Evaluation summary
-
-### Retraining Pipeline
-
-The project includes a retraining workflow designed to support the addition of new wildlife images and future model improvement.
-
-The workflow includes:
-
-1. Uploading new training data
-2. Saving uploaded data
-3. Preprocessing the data
-4. Adding uploaded data to the training dataset
-5. Retraining the model using transfer learning
-6. Saving the updated model
-7. Updating the class names configuration
-
-### Dockerized Deployment
-
-The application is containerized using Docker and Docker Compose.
-
-The system runs as separate services for:
-
-* Backend API
-* Frontend web application
-
-
-
-## 4. Supported Wildlife Classes
-
-The current trained model supports 15 wildlife classes:
+The trained model recognizes the following 15 classes:
 
 1. Bear
 2. Bird
@@ -171,817 +47,1052 @@ The current trained model supports 15 wildlife classes:
 14. Tiger
 15. Zebra
 
-The class names are stored in:
 
-models/class_names.json
+# 3. Model Information
+
+The project uses **MobileNetV2**, a convolutional neural network pre-trained on ImageNet.
+
+The model is used through **transfer learning**.
+
+The original MobileNetV2 classification head is removed using:
+
+```python
+include_top=False
+```
+
+The pre-trained base model is initially frozen:
+
+```python
+base_model.trainable = False
+```
+
+A custom classification head is then added:
+
+1. MobileNetV2 feature extraction
+2. Global Average Pooling
+3. Dropout regularization
+4. Dense output layer
+5. Softmax activation
+
+The final Dense layer contains 15 output neurons, one for each wildlife class.
+
+### Model architecture
+
+```text
+Input Image
+    |
+    v
+Resize to 224 x 224
+    |
+    v
+MobileNetV2 Preprocessing
+    |
+    v
+Pre-trained MobileNetV2 Base
+    |
+    v
+Global Average Pooling
+    |
+    v
+Dropout (0.3)
+    |
+    v
+Dense Layer (15 classes)
+    |
+    v
+Softmax
+    |
+    v
+Predicted Wildlife Class
+```
+
+The model uses:
+
+* **Input size:** 224 × 224 × 3
+* **Pre-trained model:** MobileNetV2
+* **Transfer learning:** Yes
+* **Optimizer:** Adam
+* **Learning rate:** 0.0001
+* **Loss function:** Sparse Categorical Crossentropy
+* **Regularization:** Dropout (0.3)
+* **Batch size:** 32
+* **Epochs:** 20 configured by default
+* **Number of classes:** 15
 
 
 
-## 5. System Architecture
+# 4. Dataset and Preprocessing
 
-The application follows a modular architecture consisting of the following main components:
+The model expects image data to be organized into separate directories according to their class labels.
 
-User
-|
-v
-Streamlit Web Application
-|
-v
-FastAPI Backend
-|
-v
-Wildlife Classification Model
-|
-v
-Prediction Result
+The training data follows this structure:
 
-The system also includes a data and retraining workflow:
+```text
+data/
+└── raw/
+    ├── train/
+    │   ├── Bear/
+    │   ├── Bird/
+    │   ├── Cat/
+    │   ├── Cow/
+    │   ├── Deer/
+    │   ├── Dog/
+    │   ├── Dolphin/
+    │   ├── Elephant/
+    │   ├── Giraffe/
+    │   ├── Horse/
+    │   ├── Kangaroo/
+    │   ├── Lion/
+    │   ├── Panda/
+    │   ├── Tiger/
+    │   └── Zebra/
+    │
+    └── validation/
+        ├── Bear/
+        ├── Bird/
+        ├── Cat/
+        ├── Cow/
+        ├── Deer/
+        ├── Dog/
+        ├── Dolphin/
+        ├── Elephant/
+        ├── Giraffe/
+        ├── Horse/
+        ├── Kangaroo/
+        ├── Lion/
+        ├── Panda/
+        ├── Tiger/
+        └── Zebra/
+```
 
-New Training Data
-|
-v
-Data Upload
-|
-v
-Data Storage
-|
-v
-Data Preprocessing
-|
-v
-Model Retraining
-|
-v
-Updated Wildlife Classification Model
+Images are resized to:
 
-The main components are:
+```text
+224 × 224 pixels
+```
 
-### Frontend
+Supported image formats include:
 
-The Streamlit application provides the user interface for uploading wildlife images and viewing prediction results.
+* `.jpg`
+* `.jpeg`
+* `.png`
+* `.bmp`
+* `.webp`
 
-### Backend
+During training, data augmentation is applied to improve generalization.
 
-The FastAPI application receives image prediction requests, processes uploaded images, loads the trained model, and returns prediction results.
+The training pipeline uses:
 
-### Machine Learning Layer
+* Rotation up to 20 degrees
+* Width shifting up to 20%
+* Height shifting up to 20%
+* Horizontal flipping
+* Zooming up to 20%
 
-The machine learning pipeline contains preprocessing, model training, prediction, evaluation, and retraining functionality.
+Validation images are not augmented.
 
-### Database Layer
-
-The system uses SQLite and SQLAlchemy for database operations and prediction-related data storage.
-
-### Deployment Layer
-
-Docker and Docker Compose are used to package and run the backend and frontend services.
+MobileNetV2's `preprocess_input` function is applied inside the model itself. This ensures that images submitted for prediction follow the same preprocessing logic used by the trained model.
 
 
 
-## 6. Project Structure
+# 5. Project Structure
 
 The main project structure is:
 
+```text
 wildlife_ml_system/
-
-```
-api/
-    main.py
-
-app/
-    streamlit_app.py
-
-backend/
-    main.py
-
-data/
-    test_images/
-
-frontend/
-    app.py
-
-locust/
-    locustfile.py
-
-models/
-    class_names.json
-    wildlife_classifier.keras
-
-notebook/
-    wildlife_ml_system.ipynb
-
-results/
-    classification_report.csv
-    classification_report.json
-    confusion_matrix.csv
-    evaluation_summary.json
-
-scripts/
-    download_data.py
-    retrain_model.py
-    train_model.py
-
-src/
-    config.py
-    database.py
-    evaluation.py
-    model.py
-    prediction.py
-    preprocessing.py
-    retraining.py
-    training.py
-
-tests/
-    test_api.py
-    test_prediction.py
-    test_preprocessing.py
-
-visualizations/
-    confusion_matrix.png
-
-Dockerfile
-docker-compose.yml
-requirements.txt
-pytest.ini
-.env.example
-.gitignore
-.dockerignore
+│
+├── backend/
+│   └── main.py
+│
+├── data/
+│   ├── raw/
+│   │   ├── train/
+│   │   └── validation/
+│   ├── uploaded/
+│   │   └── retraining/
+│   └── processed/
+│
+├── models/
+│   ├── wildlife_classifier.keras
+│   └── class_names.json
+│
+├── notebooks/
+│   └── Wildlife_ML_System.ipynb
+│
+├── results/
+│   ├── evaluation_summary.json
+│   ├── classification_report.csv
+│   └── confusion_matrix.csv
+│
+├── scripts/
+│   ├── download_data.py
+│   └── retrain_model.py
+│
+├── src/
+│   ├── config.py
+│   ├── database.py
+│   ├── model.py
+│   ├── preprocessing.py
+│   ├── retraining.py
+│   └── training.py
+│
+├── tests/
+│   ├── test_api.py
+│   ├── test_prediction.py
+│   └── test_preprocessing.py
+│
+├── visualizations/
+│
+├── .env
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
+### Important directories
 
+**`backend/`**
 
-## 7. Machine Learning Approach
+Contains the FastAPI application responsible for serving model predictions.
 
-The project uses transfer learning with MobileNetV2.
+**`src/`**
 
-MobileNetV2 is a pretrained convolutional neural network architecture that is effective for image classification while being relatively lightweight compared with larger deep learning architectures.
+Contains the main machine learning and application logic, including model creation, training, preprocessing, database operations, and retraining.
 
-The pretrained model is adapted for the wildlife classification task by replacing or extending the classification component with a custom classification head corresponding to the 15 wildlife classes.
+**`models/`**
 
-The model is trained using the project's wildlife image dataset.
+Contains the trained model and the class-name mapping.
 
-The general machine learning workflow is:
+**`data/raw/`**
 
-1. Collect wildlife image data.
-2. Organize images according to their class labels.
-3. Preprocess images.
-4. Resize images to 224 x 224 pixels.
-5. Apply MobileNetV2-compatible preprocessing.
-6. Use a pretrained MobileNetV2 model.
-7. Train the custom classification layers.
-8. Apply optimization techniques during training.
-9. Evaluate the trained model.
-10. Save the trained model.
-11. Use the saved model for prediction.
-12. Retrain the model when additional training data becomes available.
+Contains the training and validation datasets.
 
+**`data/uploaded/retraining/`**
 
+Contains new labelled images that are added for model retraining.
 
-## 8. Model Training
+**`results/`**
 
-The model development and training process is documented in:
+Contains model evaluation outputs, including accuracy, precision, recall, F1-score, and the confusion matrix.
 
-notebook/wildlife_ml_system.ipynb
+**`notebooks/`**
 
-The training pipeline includes image preprocessing and transfer learning using MobileNetV2.
+Contains the Jupyter Notebook used for model development, preprocessing, training, and evaluation.
 
-The trained model is saved as:
+**`tests/`**
 
-models/wildlife_classifier.keras
+Contains automated tests for the API and image preprocessing functionality.
 
-The class mapping is stored in:
 
-models/class_names.json
+# 6. Requirements
 
-The training process can also be accessed through:
+To run this project locally, install:
 
-scripts/train_model.py
-
-The model is configured to classify images into 15 wildlife classes.
-
-
-
-## 9. Model Evaluation
-
-The model is evaluated using multiple performance metrics to provide a broader assessment of classification performance.
-
-The evaluation process includes:
-
-* Accuracy
-* Precision
-* Recall
-* F1-score
-* Loss
-* Confusion matrix
-
-The classification report is available at:
-
-results/classification_report.csv
-
-The classification report is also available in JSON format at:
-
-results/classification_report.json
-
-The confusion matrix values are available at:
-
-results/confusion_matrix.csv
-
-The overall evaluation summary is available at:
-
-results/evaluation_summary.json
-
-The confusion matrix visualization is available at:
-
-visualizations/confusion_matrix.png
-
-The model evaluation implementation is available in:
-
-src/evaluation.py
-
-The evaluation script is available in:
-
-evaluation.py
-
-The evaluation results should be interpreted alongside the size and composition of the evaluation dataset. Performance on a limited test or validation set may not fully represent performance on unseen real-world wildlife images.
-
-
-
-## 10. Prediction Process
-
-The prediction pipeline allows a user to provide an image and receive a predicted wildlife class.
-
-The process is:
-
-1. The user uploads an image.
-2. The uploaded image is validated.
-3. The image is converted to RGB format.
-4. The image is resized to 224 x 224 pixels.
-5. The image is converted into a NumPy array.
-6. The image is prepared for model inference.
-7. The trained MobileNetV2-based model generates class probabilities.
-8. The highest-probability class is selected as the main prediction.
-9. The top three predictions are identified.
-10. Confidence scores are calculated.
-11. The prediction result is displayed to the user.
-
-The prediction implementation is available in:
-
-src/prediction.py
-
-The FastAPI prediction endpoint is implemented in:
-
-backend/main.py
-
-The API-based prediction functionality is also implemented through:
-
-api/main.py
-
-
-
-## 11. Retraining Process
-
-The system includes a retraining workflow designed to allow new wildlife images to be incorporated into the training process.
-
-The retraining workflow is:
-
-1. New wildlife images are uploaded.
-2. The uploaded data is stored.
-3. The uploaded data is added to the training data.
-4. The images are preprocessed.
-5. The model is retrained using the transfer learning pipeline.
-6. The updated model is evaluated.
-7. The updated model is saved.
-8. The class names configuration is maintained.
-
-The retraining logic is implemented in:
-
-src/retraining.py
-
-The retraining script is:
-
-scripts/retrain_model.py
-
-The training logic is available in:
-
-src/training.py
-
-The model training script is:
-
-scripts/train_model.py
-
-This workflow allows the system to be extended with additional training data over time.
-
-
-
-## 12. Database Integration
-
-The project uses SQLite as the database system.
-
-SQLAlchemy is used to manage database interactions.
-
-The database implementation is available in:
-
-src/database.py
-
-The database is configured through:
-
-src/config.py
-
-The system is designed to support storing relevant prediction and uploaded data information as part of the application's data and retraining workflow.
-
-The SQLite database file is intentionally excluded from the GitHub repository because it is a local runtime artifact.
-
-
-
-## 13. Web Application
-
-The main user-facing application is built using Streamlit.
-
-The frontend provides:
-
-* Wildlife image upload
-* Image preview
-* Prediction request
-* Predicted class display
-* Confidence score display
-* Top three prediction display
-* Wildlife classification information
-
-The main frontend implementation is:
-
-frontend/app.py
-
-An additional Streamlit application implementation is available at:
-
-app/streamlit_app.py
-
-The deployed application can be accessed locally through:
-
-http://localhost:8501
-
-
-## 14. API Endpoints
-
-The FastAPI backend runs on:
-
-http://localhost:8000
-
-### Root Endpoint
-
-GET /
-
-This endpoint provides basic information about the Wildlife Classification API.
-
-### Health Endpoint
-
-GET /health
-
-This endpoint verifies that the backend is running correctly and that the model and class names have been loaded.
-
-Example:
-
-http://localhost:8000/health
-
-Expected response structure:
-
-{
-"status": "healthy",
-"model_loaded": true,
-"classes_loaded": true,
-"number_of_classes": 15
-}
-
-### Model Information Endpoint
-
-GET /model-info
-
-This endpoint provides information about the trained model, including:
-
-* Model architecture
-* Training method
-* Input image size
-* Number of classes
-* Supported wildlife classes
-
-Example:
-
-http://localhost:8000/model-info
-
-### Prediction Endpoint
-
-POST /predict
-
-This endpoint accepts an uploaded wildlife image and returns the predicted class and confidence information.
-
-
-## 15. Docker Deployment
-
-The system is containerized using Docker.
-
-The Docker configuration includes:
-
-Dockerfile
-
-docker-compose.yml
-
-The application consists of two main Docker services:
-
-### Backend
-
-The backend runs the FastAPI application on port 8000.
-
-The backend can be accessed through:
-
-http://localhost:8000
-
-### Frontend
-
-The frontend runs the Streamlit application on port 8501.
-
-The frontend can be accessed through:
-
-http://localhost:8501
-
-Docker Compose is used to build and start the services together.
-
-
-## 16. Installation and Setup
-
-### Prerequisites
-
-Before running the project, install:
-
-* Git
-* Docker Desktop
 * Python 3.11 or a compatible Python version
-* A modern web browser
+* Git
+* A Python virtual environment
+* The packages listed in `requirements.txt`
 
-Docker Desktop is recommended for running the complete application.
+The project was developed and tested locally on Windows using a Python virtual environment.
 
-### Clone the Repository
 
-Clone the GitHub repository:
 
-git clone [GITHUB_REPOSITORY_URL]
+# 7. Installation and Setup
 
-Navigate into the project directory:
+## Step 1: Clone or download the project
 
+Clone the repository:
+
+```bash
+git clone <REPOSITORY_URL>
+```
+
+Then move into the project directory:
+
+```bash
 cd wildlife_ml_system
+```
 
-### Environment Configuration
-
-Create a local environment file based on the provided example:
-
-cp .env.example .env
-
-On Windows, the `.env.example` file can also be copied manually and renamed to:
-
-.env
-
-Update the environment variables if required.
-
-The environment configuration includes:
-
-* Application name
-* Application version
-* API host
-* API port
-* Database URL
-* Model path
-* Class names path
-* Image size
-* Confidence threshold
-
-
-
-## 17. Running the Application
-
-### Using Docker Compose
-
-Build the Docker images:
-
-docker compose build
-
-Start the application:
-
-docker compose up -d
-
-Check the running containers:
-
-docker ps
-
-The backend should be available at:
-
-http://localhost:8000
-
-The frontend should be available at:
-
-http://localhost:8501
-
-To check the backend health:
-
-curl http://127.0.0.1:8000/health
-
-To stop the application:
-
-docker compose down
+If the project was downloaded as a ZIP file, extract it and open a terminal inside the project folder.
 
 ---
 
-## 18. Making a Prediction
+## Step 2: Create a virtual environment
 
-To make a prediction:
+On Windows:
 
-1. Start the Docker containers.
-2. Open the Streamlit application.
-3. Navigate to:
+```bash
+python -m venv .venv
+```
 
+Activate the virtual environment in Git Bash:
+
+```bash
+source .venv/Scripts/activate
+```
+
+Alternatively, in Windows Command Prompt:
+
+```cmd
+.venv\Scripts\activate
+```
+
+---
+
+## Step 3: Install dependencies
+
+Install all required Python packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## Step 4: Verify the project structure
+
+Before running the application, make sure the trained model exists:
+
+```text
+models/
+├── wildlife_classifier.keras
+└── class_names.json
+```
+
+The application uses these files to load the trained model and map prediction outputs to the correct animal class names.
+
+The training and validation data should also be available under:
+
+```text
+data/raw/train/
+data/raw/validation/
+```
+
+---
+
+# 8. Running the Wildlife Classifier
+
+The project provides a Streamlit interface for interacting with the wildlife classification system.
+
+Start the Streamlit application using the project's Streamlit entry point:
+
+```bash
+streamlit run <STREAMLIT_FILE>
+```
+
+Replace `<STREAMLIT_FILE>` with the Streamlit application file included in the project.
+
+After starting the application, Streamlit will provide a local URL, normally similar to:
+
+```text
 http://localhost:8501
+```
 
-4. Upload a wildlife image.
-5. Wait for the model to process the image.
-6. Review the predicted animal class.
-7. Review the confidence score.
-8. Review the top three predictions.
+Open the URL in a web browser.
 
-Sample prediction images are available in:
+The Streamlit interface allows the user to:
 
-data/test_images/
+1. Upload a wildlife image.
+2. Preview the uploaded image.
+3. Submit the image for classification.
+4. View the predicted wildlife class.
+5. View the prediction confidence score.
+6. View additional prediction information where available.
 
-The sample images include:
+---
 
-* Elephant
-* Lion
-* Panda
+# 9. Prediction Workflow
+
+The prediction workflow is:
+
+```text
+User
+  |
+  | Uploads wildlife image
+  v
+Streamlit Frontend
+  |
+  | Sends image request
+  v
+FastAPI Prediction Backend
+  |
+  | Validates image
+  | Resizes image to 224 × 224
+  v
+MobileNetV2 Model
+  |
+  | Generates class probabilities
+  v
+Top Predictions Selected
+  |
+  v
+Prediction Result
+  |
+  v
+Streamlit Interface
+```
+
+The FastAPI backend exposes a prediction endpoint:
+
+```text
+POST /predict
+```
+
+The API:
+
+1. Checks that the model is available.
+2. Checks that class names are loaded.
+3. Verifies that the uploaded file is an image.
+4. Reads the uploaded image.
+5. Converts it to RGB.
+6. Resizes it to 224 × 224 pixels.
+7. Converts the image to a NumPy array.
+8. Sends the image to the trained model.
+9. Calculates class probabilities.
+10. Returns the predicted class and confidence.
+11. Returns the top three predictions.
+
+The API also provides:
+
+```text
+GET /
+```
+
+for basic application information,
+
+```text
+GET /health
+```
+
+for checking whether the model and class names are successfully loaded, and
+
+```text
+GET /model-info
+```
+
+for displaying model information and the supported wildlife classes.
+
+---
+
+# 10. Retraining Workflow
+
+The project includes a retraining pipeline for adding new labelled wildlife images.
+
+The retraining workflow is:
+
+```text
+New Labelled Images
+        |
+        v
+Upload to Retraining Directory
+        |
+        v
+Validate Image Files
+        |
+        v
+Save / Copy Images into
+Training Dataset
+        |
+        v
+Organize by Wildlife Class
+        |
+        v
+Preprocess and Augment Images
+        |
+        v
+Train MobileNetV2-Based Model
+        |
+        v
+Save Updated Model
+        |
+        v
+Save Updated Class Names
+```
+
+New retraining data should be organized according to the animal class.
+
+For example:
+
+```text
+data/
+└── uploaded/
+    └── retraining/
+        ├── Bear/
+        │   ├── new_bear_1.jpg
+        │   └── new_bear_2.jpg
+        │
+        ├── Lion/
+        │   ├── new_lion_1.jpg
+        │   └── new_lion_2.jpg
+        │
+        └── Zebra/
+            ├── new_zebra_1.jpg
+            └── new_zebra_2.jpg
+```
+
+The class directory name is used as the label.
+
+The retraining pipeline:
+
+1. Checks whether the retraining directory exists.
+2. Reads each class directory.
+3. Validates supported image extensions.
+4. Skips unsupported files.
+5. Creates the corresponding class directory in the training dataset if necessary.
+6. Copies valid images into the appropriate training class directory.
+7. Reports the number of images successfully added.
+8. Loads the training data.
+9. Applies data augmentation.
+10. Retrains the MobileNetV2-based classifier.
+11. Saves the updated model.
+12. Saves the class-name mapping.
+
+The supported image formats are:
+
+```text
+.jpg
+.jpeg
+.png
+.bmp
+.webp
+```
+
+---
+
+# 11. Retraining Data Preparation
+
+Before retraining, place new labelled images in:
+
+```text
+data/uploaded/retraining/
+```
+
+Each class should have its own directory.
+
+For example:
+
+```text
+data/uploaded/retraining/Lion/
+```
+
+contains only labelled lion images.
+
+The retraining script validates the image file extensions and copies valid images into:
+
+```text
+data/raw/train/Lion/
+```
+
+The same process applies to all supported animal classes.
+
+This ensures that the new data becomes part of the training dataset before retraining.
+
+---
+
+# 12. Running Retraining
+
+The retraining process is handled by the retraining functionality in:
+
+```text
+src/retraining.py
+```
+
+The training process is implemented in:
+
+```text
+src/training.py
+```
+
+The model architecture is implemented in:
+
+```text
+src/model.py
+```
+
+The main retraining script is:
+
+```text
+scripts/retrain_model.py
+```
+
+The retraining process should be executed from the **project root directory** so that Python can correctly resolve the `src` package.
+
+For example:
+
+```bash
+cd wildlife_ml_system
+```
+
+Then run the retraining script using the project-root module approach:
+
+```bash
+python -m scripts.retrain_model
+```
+
+If the script is structured as a Python module, this approach is preferred over directly running:
+
+```bash
+python scripts/retrain_model.py
+```
+
+because it ensures that the project root is correctly included in Python's module search path.
+
+After retraining, the updated model is saved in:
+
+```text
+models/wildlife_classifier.keras
+```
+
+and the class names are saved in:
+
+```text
+models/class_names.json
+```
+
+---
+
+# 13. Database
+
+The project uses SQLAlchemy to manage prediction records.
+
+The default database configuration uses SQLite:
+
+```text
+wildlife.db
+```
+
+The database stores prediction information including:
+
+* Prediction ID
+* Uploaded filename
+* Predicted animal class
+* Confidence score
+* Timestamp
+
+The database model is defined in:
+
+```text
+src/database.py
+```
+
+The prediction record contains:
+
+```text
+filename
+predicted_class
+confidence
+created_at
+```
+
+The database can therefore be used to maintain a record of prediction activity.
+
+The application is also structured to support a configurable database URL through environment configuration.
+
+---
+
+# 14. Model Evaluation
+
+The trained model was evaluated using multiple evaluation metrics.
+
+The evaluation results are stored in:
+
+```text
+results/evaluation_summary.json
+results/classification_report.csv
+results/confusion_matrix.csv
+```
+
+The final validation evaluation used:
+
+* **284 validation images**
+* **15 wildlife classes**
+
+The model achieved:
+
+| Metric              | Result |
+| ------------------- | -----: |
+| Validation Accuracy | 86.62% |
+| Macro Precision     | 88.40% |
+| Macro Recall        | 86.43% |
+| Macro F1-Score      | 86.44% |
+| Weighted Precision  | 88.57% |
+| Weighted Recall     | 86.62% |
+| Weighted F1-Score   | 86.63% |
+| Validation Loss     | 0.8351 |
+
+These results indicate that the model achieved an overall validation accuracy of approximately **86.62%** across the 15 wildlife categories.
+
+The classification report provides class-level precision, recall, F1-score, and support.
+
+The confusion matrix provides a detailed view of which wildlife classes were correctly classified and which classes were confused with one another.
+
+For example, the model achieved perfect classification performance for:
+
+* Dolphin
 * Tiger
 * Zebra
 
-These images can be used to demonstrate the prediction functionality.
+based on the available validation results.
 
+Some classes were more challenging, including:
 
+* Kangaroo
+* Deer
+* Dog
+* Horse
 
-## 19. Retraining the Model
+The confusion matrix can be used to identify these class-level weaknesses and guide future data collection and retraining.
 
-The project includes a retraining workflow.
+---
 
-The retraining process is implemented through:
+# 15. Jupyter Notebook
 
-scripts/retrain_model.py
+The main model development and evaluation notebook is:
 
-The general workflow is:
+```text
+notebooks/Wildlife_ML_System.ipynb
+```
 
-1. Upload new wildlife training images.
-2. Store the uploaded data.
-3. Preprocess the images.
-4. Add the new data to the training pipeline.
-5. Retrain the model.
-6. Save the updated model.
-7. Evaluate the updated model.
+The notebook documents the machine learning workflow, including:
 
-The core retraining logic is available in:
+* Dataset loading
+* Data preprocessing
+* Model development
+* Transfer learning
+* Model training
+* Evaluation
+* Performance metrics
+* Model analysis
 
-src/retraining.py
+The notebook should be opened using Jupyter Notebook or JupyterLab.
 
-The model training logic is available in:
+To launch Jupyter Notebook:
 
-src/training.py
+```bash
+jupyter notebook
+```
 
-The retraining process is designed to allow the model to improve as additional labeled wildlife images become available.
+Then open:
 
+```text
+notebooks/Wildlife_ML_System.ipynb
+```
 
+The notebook provides the reproducible machine learning development and evaluation workflow that complements the production application.
 
-## 20. Running Model Evaluation
+---
 
-Model evaluation can be performed using the evaluation scripts included in the repository.
+# 16. Automated Testing
 
-The evaluation process generates:
+Automated tests are provided in the:
 
-* Classification report
-* Precision
-* Recall
-* F1-score
-* Confusion matrix
-* Evaluation summary
+```text
+tests/
+```
 
-The generated results are stored in:
+directory.
 
-results/
-
-The confusion matrix visualization is stored in:
-
-visualizations/confusion_matrix.png
-
-
-
-## 21. Running Tests
-
-The project includes automated tests using pytest.
-
-The test suite covers areas including:
+The test suite includes tests for:
 
 * API functionality
-* Prediction functionality
+* Image prediction functionality
 * Image preprocessing
 
-Run the complete test suite using:
+Run the complete test suite from the project root using:
 
-pytest
+```bash
+python -m pytest
+```
 
-The test configuration is provided in:
+A successful test run should report that all available tests have passed.
 
-pytest.ini
+The project was tested locally with the automated test suite, and the implemented tests passed successfully.
 
-Individual test files include:
+---
 
-tests/test_api.py
+# 17. API Testing
 
-tests/test_prediction.py
+The FastAPI application can also be tested using tools such as:
 
-tests/test_preprocessing.py
+* FastAPI Swagger UI
+* Postman
+* Other API testing clients
 
-Additional prediction testing scripts are also included:
+When the FastAPI server is running locally, the interactive Swagger documentation is available through the FastAPI documentation endpoint.
 
-test_prediction.py
+The main endpoints include:
 
-test_prediction_pipeline.py
+```text
+GET /
+GET /health
+GET /model-info
+POST /predict
+```
 
+The `/predict` endpoint accepts an image file and returns the predicted wildlife class, confidence score, and top three predictions.
 
+---
 
-## 22. Load Testing
+# 18. Running the FastAPI Backend
 
-The project includes Locust configuration for API load testing.
+Start the FastAPI backend from the project root.
 
-The load testing configuration is located at:
+The application entry point is:
 
-locust/locustfile.py
+```text
+backend/main.py
+```
 
-Locust can be used to evaluate how the API performs under multiple concurrent requests.
+A typical command is:
 
+```bash
+uvicorn backend.main:app --reload
+```
 
-## 23. Results and Performance
+The API will then be available locally.
 
-The model evaluation results are provided in the `results/` directory.
+The interactive API documentation can be accessed through:
 
-The following files contain the evaluation outputs:
+```text
+http://127.0.0.1:8000/docs
+```
 
-* classification_report.csv
-* classification_report.json
-* confusion_matrix.csv
-* evaluation_summary.json
+The health endpoint can be used to verify that the model and class names have loaded correctly:
 
-The visual confusion matrix is available in:
+```text
+http://127.0.0.1:8000/health
+```
 
-visualizations/confusion_matrix.png
+---
 
-The results demonstrate the model's classification performance across the supported wildlife classes.
+# 19. Running the Complete Application
 
-For a complete interpretation of the model performance, the classification report and confusion matrix should be reviewed together.
+For the complete local workflow:
 
-The confusion matrix helps identify which wildlife classes are correctly classified and which classes are more frequently confused with one another.
+### Step 1: Activate the virtual environment
 
-The classification report provides class-level precision, recall, and F1-score measurements.
+```bash
+source .venv/Scripts/activate
+```
 
+### Step 2: Start the FastAPI backend
 
+```bash
+uvicorn backend.main:app --reload
+```
 
-## 24. Model File
+### Step 3: Start the Streamlit frontend
 
-The trained model is stored as:
+Open a second terminal, activate the virtual environment, and run:
 
-models/wildlife_classifier.keras
+```bash
+streamlit run <STREAMLIT_FILE>
+```
 
-The class mapping is stored as:
+### Step 4: Open the Streamlit application
 
-models/class_names.json
+Open the local URL provided by Streamlit, normally:
 
-The trained model is included in the repository to allow the prediction system to be evaluated without requiring the evaluator to retrain the model from scratch.
+```text
+http://localhost:8501
+```
 
-The model uses the MobileNetV2 transfer learning approach described in the training notebook.
+### Step 5: Upload a wildlife image
 
+Select an image from one of the supported wildlife classes.
 
+### Step 6: Run prediction
 
-## 25. Demo Video
+The application sends the image through the prediction workflow and displays:
 
-A video demonstration of the complete system will be provided through YouTube.
+* Predicted animal
+* Confidence score
+* Top predictions where available
 
-The demonstration will cover:
+---
 
-1. Opening the deployed web application.
-2. Uploading a wildlife image.
-3. Running a prediction.
-4. Displaying the predicted wildlife class.
-5. Displaying the confidence score.
-6. Showing the top three predictions.
-7. Demonstrating the retraining workflow.
-8. Demonstrating data uploading and storage.
-9. Demonstrating data preprocessing.
-10. Demonstrating model retraining.
-11. Showing the model evaluation results.
+# 20. MLOps Workflow Summary
 
-YouTube Demo:
+The complete MLOps workflow implemented in this project is:
 
-[VIDEO DEMO LINK WILL BE ADDED HERE]
+```text
+                ┌─────────────────────┐
+                │   Wildlife Dataset  │
+                └──────────┬──────────┘
+                           │
+                           v
+                ┌─────────────────────┐
+                │ Data Preprocessing  │
+                │ & Augmentation      │
+                └──────────┬──────────┘
+                           │
+                           v
+                ┌─────────────────────┐
+                │ MobileNetV2         │
+                │ Transfer Learning    │
+                └──────────┬──────────┘
+                           │
+                           v
+                ┌─────────────────────┐
+                │ Model Evaluation    │
+                │ Accuracy / F1 /     │
+                │ Precision / Recall  │
+                └──────────┬──────────┘
+                           │
+                           v
+                ┌─────────────────────┐
+                │ Saved Model         │
+                └──────────┬──────────┘
+                           │
+                           v
+        ┌─────────────────────────────────────┐
+        │ FastAPI Prediction Backend          │
+        └──────────────────┬──────────────────┘
+                           │
+                           v
+        ┌─────────────────────────────────────┐
+        │ Streamlit User Interface             │
+        └──────────────────┬──────────────────┘
+                           │
+                           v
+                  Wildlife Prediction
+                           │
+                           │
+                           v
+              New Labelled Wildlife Data
+                           │
+                           v
+                 Retraining Pipeline
+                           │
+                           v
+                  Updated Training Data
+                           │
+                           v
+                  Model Retraining
+                           │
+                           v
+                    Updated Model
+```
 
+This workflow demonstrates the main MLOps lifecycle of:
 
+**Data → Preprocessing → Training → Evaluation → Deployment → Prediction → New Data → Retraining**
 
-## 26. Technologies Used
+---
 
-### Programming Language
+# 21. Key MLOps Features
 
-Python
+The project demonstrates the following MLOps concepts:
 
 ### Machine Learning
 
-TensorFlow
+* Image classification
+* Transfer learning
+* Pre-trained MobileNetV2
+* Data augmentation
+* Dropout regularization
+* Model evaluation
 
-Keras
+### Data Pipeline
 
-Scikit-learn
+* Structured training data
+* Label-based directory organization
+* Image validation
+* Image resizing
+* MobileNetV2 preprocessing
+* Retraining data management
 
-MobileNetV2
+### Model Management
 
-### Data Processing
+* Saved `.keras` model
+* Saved class-name mapping
+* Reusable model loading
+* Updated model saving after retraining
 
-NumPy
+### API Deployment
 
-Pandas
+* FastAPI backend
+* Prediction endpoint
+* Health-check endpoint
+* Model-information endpoint
+* Input validation
+* Top-3 prediction results
 
-Pillow
+### User Interface
 
-### Backend
-
-FastAPI
-
-Uvicorn
-
-### Frontend
-
-Streamlit
-
-Plotly
+* Streamlit web application
+* Image upload
+* Image preview
+* Prediction display
+* Confidence score display
 
 ### Database
 
-SQLite
-
-SQLAlchemy
-
-### Deployment
-
-Docker
-
-Docker Compose
+* SQLAlchemy integration
+* SQLite database support
+* Prediction record storage
+* Timestamped prediction records
 
 ### Testing
 
-Pytest
+* Automated Pytest tests
+* API tests
+* Preprocessing tests
+* Prediction tests
 
-HTTPX
+### Evaluation
 
-### Load Testing
+* Accuracy
+* Loss
+* Precision
+* Recall
+* F1-score
+* Classification report
+* Confusion matrix
 
-Locust
+---
 
-### Visualization
+# 22. Limitations and Future Improvements
 
-Matplotlib
+Although the current system provides a complete prediction and retraining workflow, several improvements could be made in future versions.
 
-Seaborn
+Possible improvements include:
+
+* Fine-tuning selected MobileNetV2 layers after initial transfer learning
+* Adding early stopping and model checkpointing
+* Implementing automated model versioning
+* Adding automated data-quality checks
+* Adding a more comprehensive retraining trigger
+* Tracking model performance across different training versions
+* Adding experiment tracking
+* Deploying the application to a cloud platform
+* Containerizing the application with Docker
+* Adding authentication and access control
+* Improving the database integration for production environments
+* Adding more wildlife classes
+* Increasing the size and diversity of the training dataset
+* Adding class-balancing techniques where necessary
+* Adding automated CI/CD pipelines
+
+---
+
+# 23. Conclusion
+
+The Wildlife AI Classifier is an end-to-end MLOps project that demonstrates the development, evaluation, deployment, and retraining of a machine learning image-classification system.
+
+The project uses MobileNetV2 transfer learning to classify images into 15 wildlife categories. The model achieved a validation accuracy of **86.62%** on 284 validation images, with additional evaluation using precision, recall, F1-score, loss, a classification report, and a confusion matrix.
+
+The system provides a Streamlit interface for users to upload wildlife images and receive predictions. The FastAPI backend handles model inference and provides API endpoints for prediction, health checks, and model information.
+
+The project also includes a retraining workflow that allows new labelled images to be organized by class, validated, added to the training dataset, preprocessed, and used to retrain the MobileNetV2-based model.
+
+The overall system demonstrates an MLOps lifecycle from:
+
+**Data Collection → Data Preprocessing → Model Training → Model Evaluation → Deployment → Prediction → New Data Collection → Retraining**
+
+This provides a foundation for continuously improving the wildlife classification system as more labelled wildlife data becomes available.
 
 
-
-## 27. Future Improvements
-
-Potential improvements to the Wildlife ML System include:
-
-1. Expanding the number of wildlife classes.
-2. Collecting a larger and more diverse wildlife dataset.
-3. Improving model performance on visually similar animal classes.
-4. Adding additional data augmentation techniques.
-5. Implementing automated model versioning.
-6. Adding a dedicated model monitoring system.
-7. Deploying the system to a public cloud platform.
-8. Adding authentication and user management.
-9. Improving the retraining interface.
-10. Adding automatic retraining triggers when sufficient new labeled data becomes available.
-11. Adding more detailed prediction analytics.
-12. Improving the system's ability to handle images outside the supported wildlife classes.
-
-
-
-## 28. Author
-
+# 24. Author
 Hikma Hamza
-
-African Leadership University
-
-BSc Software Engineering
-
-Machine Learning Major
-
-GitHub Repository:
-
-[GITHUB_REPOSITORY_URL]
-
-Demo Video:
-
-[VIDEO DEMO LINK WILL BE ADDED HERE]
